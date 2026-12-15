@@ -1,0 +1,304 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated Neednest user profile with role and contact details.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID." },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "emailVerified": { "type": "boolean" },
+        "mobileNumber": { "type": "string" },
+        "photoDataUri": { "type": "string" },
+        "role": { "type": "string", "enum": ["DONOR", "VOLUNTEER", "ORGANIZATION"] },
+        "requestedRoles": { "type": "array" },
+        "state": { "type": "string" },
+        "district": { "type": "string" },
+        "city": { "type": "string" },
+        "area": { "type": "string" },
+        "completeAddress": { "type": "string" },
+        "pinCode": { "type": "string" },
+        "preferredCommunication": { "type": "string" },
+        "notificationInAppEnabled": { "type": "boolean" },
+        "notificationEmailEnabled": { "type": "boolean" },
+        "suspended": { "type": "boolean" },
+        "verified": { "type": "boolean" },
+        "completedDeliveriesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "fullName", "email", "emailVerified", "role", "suspended", "verified", "completedDeliveriesCount", "createdAt", "updatedAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Explicitly authorized administrator record.",
+      "type": "object",
+      "properties": {
+        "adminId": { "type": "string" },
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminId", "email", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Donation category managed by administrators.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "enabled", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Donation": {
+      "title": "Donation",
+      "description": "Public marketplace donation listing without private street address.",
+      "type": "object",
+      "properties": {
+        "donorId": { "type": "string" },
+        "donorName": { "type": "string" },
+        "itemName": { "type": "string" },
+        "category": { "type": "string" },
+        "customCategory": { "type": "string" },
+        "description": { "type": "string" },
+        "quantityAvailable": { "type": "integer" },
+        "quantityReserved": { "type": "integer" },
+        "unit": { "type": "string" },
+        "condition": { "type": "string", "enum": ["BRAND_NEW", "LIKE_NEW", "GOOD_CONDITION", "USABLE_CONDITION"] },
+        "expiryDate": { "type": "string" },
+        "manufacturingInfo": { "type": "string" },
+        "foodType": { "type": "string" },
+        "storageConditions": { "type": "string" },
+        "imageUrls": { "type": "array" },
+        "pickupCity": { "type": "string" },
+        "pickupDistrict": { "type": "string" },
+        "pickupArea": { "type": "string" },
+        "pickupPinCode": { "type": "string" },
+        "pickupLocation": { "type": "string" },
+        "pickupAvailability": { "type": "string" },
+        "preferredPickupWindow": { "type": "string" },
+        "specialInstructions": { "type": "string" },
+        "lastCompletedRefId": { "type": "string" },
+        "donorConfirmedAccuracy": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["AVAILABLE", "PAUSED", "RESERVED", "COMPLETED", "WITHDRAWN", "EXPIRED", "REMOVED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["donorId", "donorName", "itemName", "category", "description", "quantityAvailable", "quantityReserved", "unit", "condition", "imageUrls", "pickupCity", "pickupDistrict", "pickupArea", "pickupPinCode", "pickupLocation", "donorConfirmedAccuracy", "status", "createdAt", "updatedAt"]
+    },
+    "DonationPrivateDetails": {
+      "title": "DonationPrivateDetails",
+      "description": "Donor private exact pickup address and contact number.",
+      "type": "object",
+      "properties": {
+        "donorId": { "type": "string" },
+        "exactPickupAddress": { "type": "string" },
+        "donorPhone": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["donorId", "exactPickupAddress", "donorPhone", "updatedAt"]
+    },
+    "DonationRequest": {
+      "title": "DonationRequest",
+      "description": "NGO / organization request for a donation item via Self-Pickup or Volunteer Delivery.",
+      "type": "object",
+      "properties": {
+        "donationId": { "type": "string" },
+        "donorId": { "type": "string" },
+        "donorName": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "recipientName": { "type": "string" },
+        "itemName": { "type": "string" },
+        "category": { "type": "string" },
+        "requestedQuantity": { "type": "integer" },
+        "reason": { "type": "string" },
+        "requiredDate": { "type": "string" },
+        "deliveryMethod": { "type": "string", "enum": ["SELF_PICKUP", "VOLUNTEER_DELIVERY"] },
+        "recipientAddress": { "type": "string" },
+        "generalDeliveryArea": { "type": "string" },
+        "recipientContact": { "type": "string" },
+        "additionalInfo": { "type": "string" },
+        "requestStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED", "AWAITING_VOLUNTEER", "IN_PROGRESS", "COMPLETED", "CANCELLED", "DISPUTED"] },
+        "approvedPickupAddress": { "type": "string" },
+        "approvedDonorContact": { "type": "string" },
+        "recipientConfirmed": { "type": "boolean" },
+        "donorConfirmed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["donationId", "donorId", "donorName", "recipientId", "recipientName", "itemName", "category", "requestedQuantity", "reason", "requiredDate", "deliveryMethod", "recipientAddress", "generalDeliveryArea", "recipientContact", "requestStatus", "recipientConfirmed", "donorConfirmed", "createdAt", "updatedAt"]
+    },
+    "Delivery": {
+      "title": "Delivery",
+      "description": "Volunteer delivery task with general area preview and atomic volunteer assignment.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string" },
+        "donationId": { "type": "string" },
+        "donorId": { "type": "string" },
+        "donorName": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "recipientName": { "type": "string" },
+        "volunteerId": { "type": "string" },
+        "volunteerName": { "type": "string" },
+        "itemName": { "type": "string" },
+        "category": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "pickupLocation": { "type": "string" },
+        "deliveryLocation": { "type": "string" },
+        "preferredDate": { "type": "string" },
+        "specialInstructions": { "type": "string" },
+        "deliveryStatus": { "type": "string", "enum": ["AWAITING_VOLUNTEER", "VOLUNTEER_ASSIGNED", "PICKUP_IN_PROGRESS", "PICKED_UP", "OUT_FOR_DELIVERY", "DELIVERED", "COMPLETED", "CANCELLED", "DISPUTED"] },
+        "deliveryProofNote": { "type": "string" },
+        "confirmationCode": { "type": "string" },
+        "recipientConfirmed": { "type": "boolean" },
+        "acceptedAt": { "type": "string", "format": "date-time" },
+        "pickedUpAt": { "type": "string", "format": "date-time" },
+        "deliveredAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "donationId", "donorId", "donorName", "recipientId", "recipientName", "volunteerId", "volunteerName", "itemName", "category", "quantity", "pickupLocation", "deliveryLocation", "deliveryStatus", "recipientConfirmed", "createdAt", "updatedAt"]
+    },
+    "DeliveryAuthorizedAddresses": {
+      "title": "DeliveryAuthorizedAddresses",
+      "description": "Exact pickup and delivery addresses revealed only to donor, recipient, admin, and assigned volunteer.",
+      "type": "object",
+      "properties": {
+        "donorId": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "exactPickupAddress": { "type": "string" },
+        "donorPhone": { "type": "string" },
+        "exactDeliveryAddress": { "type": "string" },
+        "recipientPhone": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["donorId", "recipientId", "exactPickupAddress", "donorPhone", "exactDeliveryAddress", "recipientPhone", "updatedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Charitable organization registration and admin verification status.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "organizationName": { "type": "string" },
+        "officialEmail": { "type": "string" },
+        "contactNumber": { "type": "string" },
+        "address": { "type": "string" },
+        "organizationType": { "type": "string" },
+        "registrationDetails": { "type": "string" },
+        "authorizedRepresentative": { "type": "string" },
+        "verificationStatus": { "type": "string", "enum": ["PENDING", "VERIFIED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "organizationName", "officialEmail", "contactNumber", "address", "organizationType", "authorizedRepresentative", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "OrgNeed": {
+      "title": "OrgNeed",
+      "description": "Organization donation requirement drive.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "organizationName": { "type": "string" },
+        "verifiedOrg": { "type": "boolean" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "quantityNeeded": { "type": "integer" },
+        "unit": { "type": "string" },
+        "city": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "FULFILLED", "CLOSED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "ownerId", "organizationName", "verifiedOrg", "title", "category", "quantityNeeded", "unit", "city", "description", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Real-time in-app notification record.",
+      "type": "object",
+      "properties": {
+        "recipientUserId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "relatedId": { "type": "string" },
+        "type": { "type": "string" },
+        "read": { "type": "boolean" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUserId", "senderId", "title", "message", "relatedId", "type", "read", "timestamp"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User complaint, listing report, or delivery dispute.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "reporterName": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["DONATION", "DELIVERY", "USER", "GENERAL"] },
+        "targetId": { "type": "string" },
+        "subject": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "IN_REVIEW", "RESOLVED", "DISMISSED"] },
+        "adminResponse": { "type": "string" },
+        "resolvedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "reporterName", "targetType", "targetId", "subject", "description", "status", "createdAt", "updatedAt"]
+    },
+    "Rating": {
+      "title": "Rating",
+      "description": "User feedback and rating for a completed donation or delivery.",
+      "type": "object",
+      "properties": {
+        "raterId": { "type": "string" },
+        "raterName": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "relatedId": { "type": "string" },
+        "score": { "type": "integer" },
+        "comment": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["raterId", "raterName", "targetUserId", "relatedId", "score", "comment", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Audit log for important platform and administrator actions.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string" },
+        "action": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "action", "targetType", "targetId", "details", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "User profiles protected by owner/admin read." },
+    "/admins/{adminId}": { "schema": { "$ref": "#/entities/Admin" }, "description": "Explicitly authorized administrators." },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Donation categories." },
+    "/donations/{donationId}": { "schema": { "$ref": "#/entities/Donation" }, "description": "Public donation listings." },
+    "/donations/{donationId}/privateDetails/{docId}": { "schema": { "$ref": "#/entities/DonationPrivateDetails" }, "description": "Private donor address and phone." },
+    "/donationRequests/{requestId}": { "schema": { "$ref": "#/entities/DonationRequest" }, "description": "Donation requests between recipient and donor." },
+    "/deliveries/{deliveryId}": { "schema": { "$ref": "#/entities/Delivery" }, "description": "Volunteer delivery tasks." },
+    "/deliveries/{deliveryId}/authorizedAddresses/{docId}": { "schema": { "$ref": "#/entities/DeliveryAuthorizedAddresses" }, "description": "Exact addresses restricted to assigned volunteer, donor, recipient, and admin." },
+    "/organizations/{orgId}": { "schema": { "$ref": "#/entities/Organization" }, "description": "Organization registrations." },
+    "/orgNeeds/{needId}": { "schema": { "$ref": "#/entities/OrgNeed" }, "description": "Organization posted donation needs." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "Real-time user notifications." },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/Report" }, "description": "User complaints, listing reports, and disputes." },
+    "/ratings/{ratingId}": { "schema": { "$ref": "#/entities/Rating" }, "description": "Feedback ratings." },
+    "/activityLogs/{logId}": { "schema": { "$ref": "#/entities/ActivityLog" }, "description": "Immutable audit logs." }
+  }
+}
