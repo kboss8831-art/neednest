@@ -232,7 +232,7 @@ class NeednestRepository(
         return try {
             require(donation.itemName.trim().length >= 2) { "Item name must be at least 2 characters." }
             require(donation.description.trim().length >= 4) { "Description must be at least 4 characters." }
-            require(donation.quantityAvailable >= 1L) { "Quantity must be at least 1." }
+            require(donation.quantityAvailable in 1L..100000L) { "Quantity must be between 1 and 100,000." }
             require(exactPickupAddress.trim().length >= 4) { "Exact pickup address is required." }
             require(donorPhone.trim().length >= 4) { "Contact phone number is required." }
             require(donation.donorConfirmedAccuracy) { "Please confirm accuracy and right to donate." }
@@ -242,17 +242,22 @@ class NeednestRepository(
                 .joinToString(", ")
                 .ifBlank { donation.pickupCity.ifBlank { "Local Community Area" } }
 
+            val safeDonorName = donation.donorName.trim()
+                .ifBlank { auth.currentUser?.displayName?.trim().orEmpty() }
+                .ifBlank { "Neednest Donor" }
+                .take(80)
+
             val batch = db.batch()
             val donationPayload = mutableMapOf<String, Any?>(
                 "donorId" to uid,
-                "donorName" to donation.donorName.trim().take(80),
+                "donorName" to safeDonorName,
                 "itemName" to donation.itemName.trim().take(100),
                 "category" to donation.category.trim().take(60),
                 "customCategory" to donation.customCategory?.trim()?.take(60)?.takeIf { it.isNotBlank() },
                 "description" to donation.description.trim().take(1000),
                 "quantityAvailable" to donation.quantityAvailable,
                 "quantityReserved" to 0L,
-                "unit" to donation.unit.trim().take(30),
+                "unit" to donation.unit.trim().ifBlank { "units" }.take(30),
                 "condition" to donation.condition,
                 "expiryDate" to donation.expiryDate?.trim()?.take(40)?.takeIf { it.isNotBlank() },
                 "manufacturingInfo" to donation.manufacturingInfo?.trim()?.take(120)?.takeIf { it.isNotBlank() },

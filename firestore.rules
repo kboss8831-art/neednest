@@ -336,7 +336,7 @@ service cloud.firestore {
         allow create, update: if isValidId(donationId) && isValidId(docId) && isSignedIn() &&
                                  isValidDonationPrivateDetails(incoming()) &&
                                  incoming().donorId == request.auth.uid &&
-                                 get(/databases/$(database)/documents/donations/$(donationId)).data.donorId == request.auth.uid;
+                                 getAfter(/databases/$(database)/documents/donations/$(donationId)).data.donorId == request.auth.uid;
       }
     }
 
@@ -456,7 +456,7 @@ service cloud.firestore {
         allow create, update: if isValidId(deliveryId) && isValidId(docId) && isSignedIn() &&
                                  isValidAuthorizedAddresses(incoming()) &&
                                  incoming().donorId == request.auth.uid &&
-                                 get(/databases/$(database)/documents/deliveries/$(deliveryId)).data.donorId == request.auth.uid;
+                                 getAfter(/databases/$(database)/documents/deliveries/$(deliveryId)).data.donorId == request.auth.uid;
       }
     }
 

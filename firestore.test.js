@@ -159,17 +159,76 @@ test("Profile & RBAC: Users cannot self-assign ADMIN/RECIPIENT or read another u
     })
   );
 
-  // NGO user cannot read Alice's profile PII
+  // NGO cannot read Alice's profile PII
   await assertFails(ngoDb.collection("users").doc(DONOR_UID).get());
-  // NGO user cannot list all users
+  // NGO cannot list all users
   await assertFails(ngoDb.collection("users").get());
-  // NGO user cannot access admin logs
+  // NGO cannot access admin logs
   await assertFails(ngoDb.collection("activityLogs").get());
 });
 
-test("Scenario A & F: Donation creation, private details isolation, and cross-user tamper denial", async () => {
+test("Scenario A & F: Donation creation, atomic batch submission, private details isolation, and cross-user tamper denial", async () => {
   const donorDb = testEnv.authenticatedContext(DONOR_UID).firestore();
   const ngoDb = testEnv.authenticatedContext(NGO_UID).firestore();
+  const ts = pastDate(2000);
+
+  // Seed donor user doc (not suspended) to mirror real authenticated app session
+  await assertSucceeds(
+    donorDb.collection("users").doc(DONOR_UID).set({
+      userId: DONOR_UID,
+      fullName: "Alice Donor",
+      email: "alice@example.com",
+      emailVerified: true,
+      role: "DONOR",
+      suspended: false,
+      verified: false,
+      completedDeliveriesCount: 0,
+      createdAt: ts,
+      updatedAt: ts,
+    })
+  );
+
+  // Atomic WriteBatch matching NeednestRepository.publishDonation()
+  const batch = donorDb.batch();
+  const batchDonRef = donorDb.collection("donations").doc("don_batch_1");
+  batch.set(batchDonRef, {
+    donorId: DONOR_UID,
+    donorName: "Alice Donor",
+    itemName: "Winter Blankets",
+    category: "Clothing",
+    description: "Clean warm wool blankets",
+    quantityAvailable: 4,
+    quantityReserved: 0,
+    unit: "pcs",
+    condition: "LIKE_NEW",
+    imageUrls: [],
+    pickupCity: "Bengaluru",
+    pickupDistrict: "Bengaluru Urban",
+    pickupArea: "Indiranagar",
+    pickupPinCode: "560038",
+    pickupLocation: "Indiranagar, Bengaluru, 560038",
+    donorConfirmedAccuracy: true,
+    status: "AVAILABLE",
+    createdAt: ts,
+    updatedAt: ts,
+  });
+  batch.set(batchDonRef.collection("privateDetails").doc("contact"), {
+    donorId: DONOR_UID,
+    exactPickupAddress: "42 12th Main, Indiranagar, Bengaluru",
+    donorPhone: "+919876543210",
+    updatedAt: ts,
+  });
+  batch.set(donorDb.collection("notifications").doc("notif_batch_1"), {
+    recipientUserId: DONOR_UID,
+    senderId: DONOR_UID,
+    title: "Donation Published",
+    message: "Your listing \"Winter Blankets\" is now live in the Neednest marketplace.",
+    relatedId: "don_batch_1",
+    type: "DONATION_PUBLISHED",
+    read: false,
+    timestamp: ts,
+  });
+  await assertSucceeds(batch.commit());
 
   await seedDonation(donorDb, "don_1");
 
@@ -178,7 +237,16 @@ test("Scenario A & F: Donation creation, private details isolation, and cross-us
   // Unfiltered list on donations is denied
   await assertFails(ngoDb.collection("donations").get());
   // NGO CANNOT read donor private address details
-  await assertFails(ngoDb.collection("donations").doc("don_1").collection("privateDetails").doc("contact").get());
+  await assertFails(ngoDb.collection("donations").doc("don_batch_1").collection("privateDetails").doc("contact").get());
+  // NGO CANNOT overwrite donor private address details
+  await assertFails(
+    ngoDb.collection("donations").doc("don_batch_1").collection("privateDetails").doc("contact").set({
+      donorId: NGO_UID,
+      exactPickupAddress: "Hacked Address",
+      donorPhone: "+910000000000",
+      updatedAt: ts,
+    })
+  );
   // NGO CANNOT modify Alice's donation
   await assertFails(ngoDb.collection("donations").doc("don_1").update({ itemName: "Hacked", updatedAt: pastDate(1000) }));
 });
@@ -287,40 +355,38 @@ test("Scenario C & F: Volunteer atomic acceptance, private address isolation, an
     })
   );
 
-  await assertSucceeds(
-    donorDb.collection("deliveries").doc("del_1").set({
-      requestId: "req_del",
-      donationId: "don_1",
-      donorId: DONOR_UID,
-      donorName: "Alice Donor",
-      recipientId: NGO_UID,
-      recipientName: "Hope Care NGO",
-      volunteerId: "",
-      volunteerName: "",
-      itemName: "Fresh Rice Bags",
-      category: "Food and Groceries",
-      quantity: 2,
-      pickupLocation: "Indiranagar, Bengaluru (560038)",
-      deliveryLocation: "MG Road, Bengaluru",
-      preferredDate: "2026-12-15",
-      deliveryStatus: "AWAITING_VOLUNTEER",
-      recipientConfirmed: false,
-      createdAt: ts,
-      updatedAt: ts,
-    })
-  );
-
-  await assertSucceeds(
-    donorDb.collection("deliveries").doc("del_1").collection("authorizedAddresses").doc("route").set({
-      donorId: DONOR_UID,
-      recipientId: NGO_UID,
-      exactPickupAddress: "42 12th Main, Indiranagar, Bengaluru",
-      donorPhone: "+919876543210",
-      exactDeliveryAddress: "14 MG Road, Bengaluru",
-      recipientPhone: "+919900112233",
-      updatedAt: ts,
-    })
-  );
+  const delBatch = donorDb.batch();
+  const delRef = donorDb.collection("deliveries").doc("del_1");
+  delBatch.set(delRef, {
+    requestId: "req_del",
+    donationId: "don_1",
+    donorId: DONOR_UID,
+    donorName: "Alice Donor",
+    recipientId: NGO_UID,
+    recipientName: "Hope Care NGO",
+    volunteerId: "",
+    volunteerName: "",
+    itemName: "Fresh Rice Bags",
+    category: "Food and Groceries",
+    quantity: 2,
+    pickupLocation: "Indiranagar, Bengaluru (560038)",
+    deliveryLocation: "MG Road, Bengaluru",
+    preferredDate: "2026-12-15",
+    deliveryStatus: "AWAITING_VOLUNTEER",
+    recipientConfirmed: false,
+    createdAt: ts,
+    updatedAt: ts,
+  });
+  delBatch.set(delRef.collection("authorizedAddresses").doc("route"), {
+    donorId: DONOR_UID,
+    recipientId: NGO_UID,
+    exactPickupAddress: "42 12th Main, Indiranagar, Bengaluru",
+    donorPhone: "+919876543210",
+    exactDeliveryAddress: "14 MG Road, Bengaluru",
+    recipientPhone: "+919900112233",
+    updatedAt: ts,
+  });
+  await assertSucceeds(delBatch.commit());
 
   // Unassigned volunteer CAN list awaiting tasks, CANNOT read exact authorized addresses
   await assertSucceeds(vol1Db.collection("deliveries").where("deliveryStatus", "==", "AWAITING_VOLUNTEER").get());

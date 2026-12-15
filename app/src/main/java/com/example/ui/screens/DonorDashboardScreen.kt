@@ -705,6 +705,7 @@ private fun AddDonationForm(
                     isFood && (foodType.trim().isBlank() || storageConditions.trim().isBlank()) ->
                         validationError = "Food type and storage conditions are required for food donations."
                     exactPickupAddress.trim().length < 4 -> validationError = "Exact pickup address is required."
+                    donorPhone.trim().length < 4 -> validationError = "Donor contact number is required."
                     pickupCity.trim().isBlank() || pickupArea.trim().isBlank() || pickupPinCode.trim().isBlank() ->
                         validationError = "City, area, and PIN code are required."
                     !confirmedAccuracy -> validationError = "Please confirm accuracy before publishing."
